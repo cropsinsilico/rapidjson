@@ -764,7 +764,7 @@ PyObject* import_python_object(const char* mod_class,
     *path_dir = NULL, *path_base = NULL, *sys_path = NULL;
   char file_name[256] = "";
   char module_name[256] = "";
-  char class_name[100] = "";
+  char class_name[256] = "";
   size_t mod_class_len = strlen(mod_class);
   size_t iColon1 = mod_class_len, iColon2 = mod_class_len;
   size_t file_size = 0, module_size = 0, class_size = 0;

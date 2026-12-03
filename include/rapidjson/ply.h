@@ -475,10 +475,10 @@ private:
 	size_t size = 0;
 	in >> size;
 #if RAPIDJSON_HAS_CXX11
-	for (size_t i = 0; i < size; i++)
+	for (size_t i = 0; i < size && in; i++)
 	  elements.emplace_back(element_flags, in);
 #else // RAPIDJSON_HAS_CXX11
-	for (size_t i = 0; i < size; i++)
+	for (size_t i = 0; i < size && in; i++)
 	  elements.push_back(Number(element_flags, in));
 #endif // RAPIDJSON_HAS_CXX11
       } else {
@@ -1482,11 +1482,13 @@ public:
   //! \param count Number of elements to read.
   //! \return Input stream.
   std::istream & read(std::istream &in, uint32_t count) {
+    if (count > 0 && property_order.empty())
+      in.setstate(std::ios::failbit);
 #if RAPIDJSON_HAS_CXX11
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < count && in; i++)
       elements.emplace_back(this, in);
 #else // RAPIDJSON_HAS_CXX11
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < count && in; i++)
       elements.push_back(PlyElement(this, in));
 #endif // RAPIDJSON_HAS_CXX11
     return in;
@@ -2280,7 +2282,7 @@ public:
 	add_element_set(current_element);
 	inColors = false;
       } else if (word == "property") {
-	elements[current_element].read_property(in, inColors);
+	elements[ply_alias2base(current_element)].read_property(in, inColors);
       } else {
 	RAPIDJSON_ASSERT(!sizeof(std::string("Unrecognized input beginning w/ ") + word));
       }
